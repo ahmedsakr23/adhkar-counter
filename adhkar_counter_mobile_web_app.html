@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>عداد أذكار</title>
+  <style>
+    :root{
+      --bg1:#0f172a;
+      --bg2:#1e293b;
+      --card:#ffffff;
+      --text:#0f172a;
+      --muted:#64748b;
+      --accent:#16a34a;
+      --accent2:#22c55e;
+      --danger:#ef4444;
+      --soft:#e2e8f0;
+      --shadow:0 15px 40px rgba(0,0,0,.18);
+      --radius:24px;
+    }
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: linear-gradient(180deg, var(--bg1), var(--bg2));
+      min-height:100vh;
+      color:var(--text);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+    }
+    .app{
+      width:min(430px, 100%);
+      background:var(--card);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    .top{
+      padding:22px 20px 14px;
+      background:linear-gradient(135deg,#dcfce7,#f0fdf4);
+      border-bottom:1px solid #d1fae5;
+    }
+    .title{
+      margin:0;
+      font-size:1.6rem;
+      font-weight:800;
+    }
+    .subtitle{
+      margin:8px 0 0;
+      color:var(--muted);
+      font-size:.98rem;
+      line-height:1.6;
+    }
+    .content{
+      padding:18px;
+    }
+    .card{
+      background:#f8fafc;
+      border:1px solid var(--soft);
+      border-radius:20px;
+      padding:16px;
+      margin-bottom:14px;
+    }
+    .label{
+      color:var(--muted);
+      font-size:.92rem;
+      margin-bottom:10px;
+    }
+    select, input{
+      width:100%;
+      border:1px solid #cbd5e1;
+      background:white;
+      border-radius:14px;
+      padding:14px;
+      font-size:1rem;
+      outline:none;
+    }
+    .dhikr-name{
+      font-weight:700;
+      font-size:1.15rem;
+      margin-bottom:8px;
+    }
+    .target{
+      color:var(--muted);
+      font-size:.95rem;
+    }
+    .counter-wrap{
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      margin:18px 0 12px;
+    }
+    .counter{
+      width:170px;
+      height:170px;
+      border-radius:50%;
+      background:linear-gradient(180deg, var(--accent2), var(--accent));
+      color:white;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      box-shadow:0 18px 30px rgba(34,197,94,.30);
+      user-select:none;
+    }
+    .counter small{
+      opacity:.92;
+      font-size:.95rem;
+      margin-bottom:6px;
+    }
+    .counter span{
+      font-size:3rem;
+      font-weight:800;
+      line-height:1;
+    }
+    .progress{
+      height:12px;
+      background:#e2e8f0;
+      border-radius:999px;
+      overflow:hidden;
+      margin-top:10px;
+    }
+    .bar{
+      height:100%;
+      width:0%;
+      background:linear-gradient(90deg, #22c55e, #16a34a);
+      transition:width .25s ease;
+    }
+    .actions{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+      margin-top:16px;
+    }
+    button{
+      border:none;
+      border-radius:16px;
+      padding:15px 14px;
+      font-size:1rem;
+      font-weight:700;
+      cursor:pointer;
+    }
+    .tap{
+      width:100%;
+      margin-top:14px;
+      padding:16px;
+      background:linear-gradient(180deg, #22c55e, #16a34a);
+      color:white;
+      font-size:1.08rem;
+      box-shadow:0 10px 20px rgba(34,197,94,.25);
+    }
+    .reset{
+      background:#fff1f2;
+      color:var(--danger);
+    }
+    .save{
+      background:#eff6ff;
+      color:#2563eb;
+    }
+    .stats{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;
+    }
+    .stat{
+      background:white;
+      border:1px solid var(--soft);
+      border-radius:16px;
+      padding:14px;
+      text-align:center;
+    }
+    .stat .num{
+      font-size:1.35rem;
+      font-weight:800;
+    }
+    .stat .txt{
+      color:var(--muted);
+      font-size:.9rem;
+      margin-top:4px;
+    }
+    .footer-note{
+      text-align:center;
+      color:var(--muted);
+      font-size:.85rem;
+      margin-top:8px;
+    }
+    @media (max-width:360px){
+      .counter{width:150px;height:150px}
+      .counter span{font-size:2.6rem}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="top">
+      <h1 class="title">عداد أذكار</h1>
+      <p class="subtitle">تطبيق ويب بسيط مناسب للموبايل لحساب الأذكار اليومية وحفظ العدد تلقائياً.</p>
+    </div>
+
+    <div class="content">
+      <div class="card">
+        <div class="label">اختر الذكر</div>
+        <select id="dhikrSelect"></select>
+      </div>
+
+      <div class="card">
+        <div class="dhikr-name" id="dhikrName">سبحان الله</div>
+        <div class="target" id="dhikrTarget">الهدف: 33</div>
+
+        <div class="counter-wrap">
+          <div class="counter" id="tapArea">
+            <small>العدد الحالي</small>
+            <span id="count">0</span>
+          </div>
+        </div>
+
+        <div class="progress" aria-label="شريط التقدم">
+          <div class="bar" id="progressBar"></div>
+        </div>
+
+        <button class="tap" id="incrementBtn">اضغط للتسبيح</button>
+
+        <div class="actions">
+          <button class="reset" id="resetBtn">إعادة التصفير</button>
+          <button class="save" id="saveBtn">حفظ التقدم</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="label">إحصائيات</div>
+        <div class="stats">
+          <div class="stat">
+            <div class="num" id="todayTotal">0</div>
+            <div class="txt">إجمالي اليوم</div>
+          </div>
+          <div class="stat">
+            <div class="num" id="completedCount">0</div>
+            <div class="txt">مرات الإكمال</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="label">هدف مخصص</div>
+        <input type="number" id="customTarget" min="1" placeholder="مثال: 100" />
+      </div>
+
+      <div class="footer-note">يتم حفظ البيانات على الجهاز تلقائياً.</div>
+    </div>
+  </div>
+
+  <script>
+    const defaultAdhkar = [
+      { name: "سبحان الله", target: 33 },
+      { name: "الحمد لله", target: 33 },
+      { name: "الله أكبر", target: 34 },
+      { name: "لا إله إلا الله", target: 100 },
+      { name: "أستغفر الله", target: 100 },
+      { name: "الصلاة على النبي ﷺ", target: 100 }
+    ];
+
+    const els = {
+      dhikrSelect: document.getElementById("dhikrSelect"),
+      dhikrName: document.getElementById("dhikrName"),
+      dhikrTarget: document.getElementById("dhikrTarget"),
+      count: document.getElementById("count"),
+      progressBar: document.getElementById("progressBar"),
+      incrementBtn: document.getElementById("incrementBtn"),
+      resetBtn: document.getElementById("resetBtn"),
+      saveBtn: document.getElementById("saveBtn"),
+      todayTotal: document.getElementById("todayTotal"),
+      completedCount: document.getElementById("completedCount"),
+      customTarget: document.getElementById("customTarget"),
+      tapArea: document.getElementById("tapArea")
+    };
+
+    const todayKey = new Date().toISOString().slice(0,10);
+
+    let state = JSON.parse(localStorage.getItem("adhkarCounterState") || "null") || {
+      selectedIndex: 0,
+      counts: {},
+      todayTotal: {},
+      completed: {}
+    };
+
+    function getSelectedDhikr() {
+      return defaultAdhkar[state.selectedIndex];
+    }
+
+    function getCountKey() {
+      return `${todayKey}-${state.selectedIndex}`;
+    }
+
+    function getCompletedKey() {
+      return `${todayKey}-${state.selectedIndex}`;
+    }
+
+    function populateSelect() {
+      els.dhikrSelect.innerHTML = "";
+      defaultAdhkar.forEach((item, idx) => {
+        const option = document.createElement("option");
+        option.value = idx;
+        option.textContent = `${item.name} (${item.target})`;
+        if (idx === state.selectedIndex) option.selected = true;
+        els.dhikrSelect.appendChild(option);
+      });
+    }
+
+    function saveState() {
+      localStorage.setItem("adhkarCounterState", JSON.stringify(state));
+      toast("تم حفظ التقدم");
+    }
+
+    function getCurrentCount() {
+      return state.counts[getCountKey()] || 0;
+    }
+
+    function setCurrentCount(value) {
+      state.counts[getCountKey()] = value;
+    }
+
+    function getTodayTotal() {
+      return state.todayTotal[todayKey] || 0;
+    }
+
+    function setTodayTotal(value) {
+      state.todayTotal[todayKey] = value;
+    }
+
+    function getCompleted() {
+      return state.completed[getCompletedKey()] || 0;
+    }
+
+    function setCompleted(value) {
+      state.completed[getCompletedKey()] = value;
+    }
+
+    function currentTarget() {
+      const custom = parseInt(els.customTarget.value, 10);
+      return custom > 0 ? custom : getSelectedDhikr().target;
+    }
+
+    function render() {
+      const dhikr = getSelectedDhikr();
+      const count = getCurrentCount();
+      const target = currentTarget();
+      const progress = Math.min((count / target) * 100, 100);
+
+      els.dhikrName.textContent = dhikr.name;
+      els.dhikrTarget.textContent = `الهدف: ${target}`;
+      els.count.textContent = count;
+      els.progressBar.style.width = `${progress}%`;
+      els.todayTotal.textContent = getTodayTotal();
+      els.completedCount.textContent = getCompleted();
+    }
+
+    function vibrate() {
+      if (navigator.vibrate) navigator.vibrate(25);
+    }
+
+    function celebrate() {
+      vibrate();
+      els.tapArea.animate(
+        [
+          { transform: "scale(1)" },
+          { transform: "scale(1.05)" },
+          { transform: "scale(1)" }
+        ],
+        { duration: 260 }
+      );
+    }
+
+    function toast(message) {
+      let t = document.getElementById("toast");
+      if (!t) {
+        t = document.createElement("div");
+        t.id = "toast";
+        t.style.cssText = "position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:12px 16px;border-radius:999px;font-size:.95rem;z-index:9999;box-shadow:0 8px 24px rgba(0,0,0,.25)";
+        document.body.appendChild(t);
+      }
+      t.textContent = message;
+      t.style.opacity = "1";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.style.opacity = "0", 1400);
+    }
+
+    function increment() {
+      const target = currentTarget();
+      let count = getCurrentCount() + 1;
+      setCurrentCount(count);
+      setTodayTotal(getTodayTotal() + 1);
+
+      if (count >= target) {
+        setCompleted(getCompleted() + 1);
+        toast("أحسنت، تم إكمال الهدف");
+        celebrate();
+        count = 0;
+        setCurrentCount(0);
+      } else {
+        vibrate();
+      }
+
+      localStorage.setItem("adhkarCounterState", JSON.stringify(state));
+      render();
+    }
+
+    els.incrementBtn.addEventListener("click", increment);
+    els.tapArea.addEventListener("click", increment);
+
+    els.resetBtn.addEventListener("click", () => {
+      setCurrentCount(0);
+      localStorage.setItem("adhkarCounterState", JSON.stringify(state));
+      render();
+      toast("تمت إعادة التصفير");
+    });
+
+    els.saveBtn.addEventListener("click", saveState);
+
+    els.dhikrSelect.addEventListener("change", (e) => {
+      state.selectedIndex = Number(e.target.value);
+      localStorage.setItem("adhkarCounterState", JSON.stringify(state));
+      render();
+    });
+
+    els.customTarget.addEventListener("input", render);
+
+    populateSelect();
+    render();
+  </script>
+</body>
+</html>
